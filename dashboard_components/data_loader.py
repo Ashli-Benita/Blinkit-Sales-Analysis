@@ -27,7 +27,7 @@ def clean_blinkit_data(df_raw: pd.DataFrame) -> pd.DataFrame:
     # Ensure proper numeric data types
     df_clean["Outlet Establishment Year"] = df_clean["Outlet Establishment Year"].astype(int)
     for num_col in ["Item Visibility", "Item Weight", "Sales", "Rating"]:
-        df_clean[num_col] = pd.to_numeric(df_clean[num_col], errors="coerce")
+        df_clean[num_col] = pd.to_numeric(df_clean[num_col], errors="coerce").astype(float)
 
     # Impute missing Item Weight using Item Identifier mean, then Item Type mean
     item_weight_mean = df_clean.groupby("Item Identifier")["Item Weight"].transform("mean")
@@ -42,9 +42,9 @@ def clean_blinkit_data(df_raw: pd.DataFrame) -> pd.DataFrame:
         .mean()
     )
     zero_mask = df_clean["Item Visibility"] == 0
-    df_clean.loc[zero_mask, "Item Visibility"] = (
-        df_clean.loc[zero_mask, "Item Identifier"].map(nonzero_vis_by_item)
-    )
+    if zero_mask.any():
+        mapped_item_vis = df_clean.loc[zero_mask, "Item Identifier"].map(nonzero_vis_by_item)
+        df_clean.loc[zero_mask, "Item Visibility"] = pd.to_numeric(mapped_item_vis, errors="coerce").astype(float)
 
     nonzero_vis_by_type = (
         df_clean[df_clean["Item Visibility"] > 0]
@@ -52,9 +52,9 @@ def clean_blinkit_data(df_raw: pd.DataFrame) -> pd.DataFrame:
         .mean()
     )
     still_missing_vis = df_clean["Item Visibility"].isnull() | (df_clean["Item Visibility"] == 0)
-    df_clean.loc[still_missing_vis, "Item Visibility"] = (
-        df_clean.loc[still_missing_vis, "Item Type"].map(nonzero_vis_by_type)
-    )
+    if still_missing_vis.any():
+        mapped_type_vis = df_clean.loc[still_missing_vis, "Item Type"].map(nonzero_vis_by_type)
+        df_clean.loc[still_missing_vis, "Item Visibility"] = pd.to_numeric(mapped_type_vis, errors="coerce").astype(float)
 
     return df_clean
 
