@@ -4,13 +4,14 @@ import pandas as pd
 import streamlit as st
 
 PAGES = [
-    "Overview",
+    "Executive Overview",
     "Product Analysis",
     "Outlet Analysis",
     "Business Insights",
 ]
 
 FILTER_KEYS = [
+    "filter_outlet_id",
     "filter_item_type",
     "filter_outlet_type",
     "filter_outlet_size",
@@ -60,17 +61,24 @@ def render_sidebar(df: pd.DataFrame) -> tuple[str, pd.DataFrame, int]:
 
         st.caption("Leave a filter empty to include all values.")
 
+        outlet_ids = sorted(df["Outlet Identifier"].unique().tolist())
         item_types = sorted(df["Item Type"].unique().tolist())
         outlet_types = sorted(df["Outlet Type"].unique().tolist())
         outlet_sizes = ["Small", "Medium", "High"]
         outlet_locations = sorted(df["Outlet Location Type"].unique().tolist())
         fat_contents = sorted(df["Item Fat Content"].unique().tolist())
 
+        sel_outlet_ids = st.multiselect(
+            "Outlet",
+            options=outlet_ids,
+            key="filter_outlet_id",
+            placeholder="All Outlets",
+        )
         sel_item_types = st.multiselect(
-            "Item Type",
+            "Product Category (Item Type)",
             options=item_types,
             key="filter_item_type",
-            placeholder="All Item Types",
+            placeholder="All Categories",
         )
         sel_outlet_types = st.multiselect(
             "Outlet Type",
@@ -85,7 +93,7 @@ def render_sidebar(df: pd.DataFrame) -> tuple[str, pd.DataFrame, int]:
             placeholder="All Outlet Sizes",
         )
         sel_locations = st.multiselect(
-            "Outlet Location",
+            "Location Tier",
             options=outlet_locations,
             key="filter_outlet_location",
             placeholder="All Location Tiers",
@@ -99,6 +107,7 @@ def render_sidebar(df: pd.DataFrame) -> tuple[str, pd.DataFrame, int]:
 
         df_filtered = apply_filters(
             df,
+            outlet_ids=sel_outlet_ids,
             item_types=sel_item_types,
             outlet_types=sel_outlet_types,
             outlet_sizes=sel_outlet_sizes,
@@ -108,7 +117,14 @@ def render_sidebar(df: pd.DataFrame) -> tuple[str, pd.DataFrame, int]:
 
         active_count = sum(
             bool(x)
-            for x in [sel_item_types, sel_outlet_types, sel_outlet_sizes, sel_locations, sel_fat]
+            for x in [
+                sel_outlet_ids,
+                sel_item_types,
+                sel_outlet_types,
+                sel_outlet_sizes,
+                sel_locations,
+                sel_fat,
+            ]
         )
 
         st.divider()
@@ -122,6 +138,7 @@ def render_sidebar(df: pd.DataFrame) -> tuple[str, pd.DataFrame, int]:
 
 def apply_filters(
     df: pd.DataFrame,
+    outlet_ids: list[str] | None = None,
     item_types: list[str] | None = None,
     outlet_types: list[str] | None = None,
     outlet_sizes: list[str] | None = None,
@@ -131,6 +148,8 @@ def apply_filters(
     """Filter cleaned Blinkit DataFrame by selected sidebar dimensions."""
     mask = pd.Series(True, index=df.index)
 
+    if outlet_ids:
+        mask &= df["Outlet Identifier"].isin(outlet_ids)
     if item_types:
         mask &= df["Item Type"].isin(item_types)
     if outlet_types:

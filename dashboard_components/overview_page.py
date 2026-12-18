@@ -89,7 +89,7 @@ def render_overview_page(df: pd.DataFrame, kpis: dict) -> None:
             )
         )
         fig_outlet.update_xaxes(title="Total Sales ($)", tickprefix="$")
-        fig_outlet.update_yaxes(title="")
+        fig_outlet.update_yaxes(title="", categoryorder="total ascending")
         fig_outlet.update_layout(
             legend={
                 "orientation": "h",

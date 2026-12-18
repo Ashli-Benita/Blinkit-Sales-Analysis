@@ -17,6 +17,43 @@ def render_outlet_page(df: pd.DataFrame, kpis: dict) -> None:
     render_kpi_cards(kpis)
     st.markdown("<div style='height:0.8rem'></div>", unsafe_allow_html=True)
 
+    # Row 0: Outlet-wise Sales Performance
+    outlet_wise_df = (
+        df.groupby(["Outlet Identifier", "Outlet Type", "Outlet Location Type"], as_index=False)
+        .agg(
+            Total_Sales=("Sales", "sum"),
+            Avg_Sales=("Sales", "mean"),
+            Items=("Sales", "count"),
+            Avg_Rating=("Rating", "mean"),
+        )
+        .sort_values("Total_Sales", ascending=True)
+    )
+    fig_outlet_wise = px.bar(
+        outlet_wise_df,
+        x="Total_Sales",
+        y="Outlet Identifier",
+        color="Outlet Type",
+        orientation="h",
+        color_discrete_sequence=PALETTE_PRIMARY,
+        custom_data=["Outlet Type", "Outlet Location Type", "Avg_Sales", "Items", "Avg_Rating"],
+    )
+    fig_outlet_wise.update_traces(
+        hovertemplate=(
+            "<b>%{y}</b> (%{customdata[0]}, %{customdata[1]})<br>"
+            "Total Sales: $%{x:,.2f}<br>"
+            "Avg Sales: $%{customdata[2]:,.2f}<br>"
+            "Items: %{customdata[3]:,}<br>"
+            "Rating: %{customdata[4]:.2f}<extra></extra>"
+        )
+    )
+    fig_outlet_wise.update_xaxes(title="Total Sales ($)", tickprefix="$")
+    fig_outlet_wise.update_yaxes(title="Outlet Identifier", categoryorder="total ascending")
+    fig_outlet_wise.update_layout(legend={"orientation": "h", "y": -0.18, "x": 0.5, "xanchor": "center", "title": ""})
+    st.plotly_chart(
+        style_plotly(fig_outlet_wise, "Outlet-Wise Total Sales Performance", height=400),
+        width="stretch",
+    )
+
     # Row 1: Outlet Size Performance & Outlet Location Tier Analysis
     col1, col2 = st.columns(2)
 

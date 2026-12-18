@@ -92,7 +92,53 @@ def render_product_page(df: pd.DataFrame, kpis: dict) -> None:
         fig_top_cat.update_yaxes(title="")
         fig_top_cat.update_layout(coloraxis_colorbar={"title": "Avg ($)"})
         st.plotly_chart(
-            style_plotly(fig_top_cat, f"Top {top_n_cat} Selling Categories", height=390),
+            style_plotly(fig_top_cat, f"Top {top_n_cat} Selling Categories (Total & Share)", height=390),
+            width="stretch",
+        )
+
+    # Row 1B: Sales by Item Type & Average Sales by Category
+    col_it1, col_it2 = st.columns(2)
+    with col_it1:
+        it_sorted_total = cat_summary.sort_values("Total_Sales", ascending=True)
+        fig_it_total = px.bar(
+            it_sorted_total,
+            x="Total_Sales",
+            y="Item Type",
+            orientation="h",
+            color="Total_Sales",
+            color_continuous_scale=["#A7F3D0", "#0C831F"],
+            custom_data=["Sales_Share (%)", "Item_Count"],
+        )
+        fig_it_total.update_traces(
+            hovertemplate="<b>%{y}</b><br>Total Sales: $%{x:,.2f}<br>Share: %{customdata[0]:.2f}%<br>Items: %{customdata[1]:,}<extra></extra>"
+        )
+        fig_it_total.update_layout(coloraxis_showscale=False)
+        fig_it_total.update_xaxes(title="Total Sales ($)", tickprefix="$")
+        fig_it_total.update_yaxes(title="")
+        st.plotly_chart(
+            style_plotly(fig_it_total, "Sales by Item Type (All Categories)", height=440),
+            width="stretch",
+        )
+
+    with col_it2:
+        it_sorted_avg = cat_summary.sort_values("Avg_Sales", ascending=True)
+        fig_it_avg = px.bar(
+            it_sorted_avg,
+            x="Avg_Sales",
+            y="Item Type",
+            orientation="h",
+            color="Avg_Sales",
+            color_continuous_scale=["#BFDBFE", "#1D3557"],
+            custom_data=["Total_Sales", "Item_Count"],
+        )
+        fig_it_avg.update_traces(
+            hovertemplate="<b>%{y}</b><br>Average Sales: $%{x:,.2f}<br>Total Sales: $%{customdata[0]:,.2f}<br>Items: %{customdata[1]:,}<extra></extra>"
+        )
+        fig_it_avg.update_layout(coloraxis_showscale=False)
+        fig_it_avg.update_xaxes(title="Average Sales per Listing ($)", tickprefix="$")
+        fig_it_avg.update_yaxes(title="")
+        st.plotly_chart(
+            style_plotly(fig_it_avg, "Average Sales by Category", height=440),
             width="stretch",
         )
 

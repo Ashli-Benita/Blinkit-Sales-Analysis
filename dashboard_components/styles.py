@@ -90,10 +90,11 @@ def inject_custom_css() -> None:
             margin-bottom: 0.35rem;
         }
         .kpi-value {
-            font-size: 1.72rem;
+            font-size: clamp(1.15rem, 1.5vw, 1.45rem);
             font-weight: 700;
             color: #111827;
-            line-height: 1.2;
+            line-height: 1.25;
+            white-space: nowrap;
         }
         .kpi-sub {
             font-size: 0.8rem;

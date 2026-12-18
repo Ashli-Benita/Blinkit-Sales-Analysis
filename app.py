@@ -55,7 +55,7 @@ def main() -> None:
 
     kpis = compute_kpis(df_filtered)
 
-    if selected_page == "Overview":
+    if selected_page == "Executive Overview":
         render_overview_page(df_filtered, kpis)
     elif selected_page == "Product Analysis":
         render_product_page(df_filtered, kpis)
